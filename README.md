@@ -40,6 +40,34 @@ sensitivity(inputs); // 0
 
 Compilation costs time up front. Keep the function and reuse your input buffer. For one-off work, call `evaluate(reading, inputs)`.
 
+## Optimize one expression
+
+For a batch of similar calculations, bind parameters that stay fixed. Enable algebraic rewrites separately when a change in rounding is acceptable.
+
+```js
+import { compile, expr as e } from "scalar-expr";
+
+const x = e.variable(0);
+const y = e.variable(1);
+const gain = e.variable(2);
+const score = e.add(e.mul(gain, x), y, e.mul(2, x));
+const constants = new Map([[2, 3]]);
+
+const ordered = compile(score, { constants });
+const fast = compile(score, { constants, optimize: true });
+
+ordered([4, 1]); // 21
+fast([4, 1]);    // 21
+```
+
+Both functions capture the gain at compilation. The first evaluates `3*x + y + 2*x` in order. The second collects like terms into `5*x + y`. Changing the map later has no effect. Compile again for new fixed values. Keep the original indices for the remaining inputs.
+
+- **Default** preserves the tree's arithmetic order.
+- **`constants`** substitutes indexed inputs, folds constant subtrees and removes branches with a known decision. Use this alone for rounding-sensitive calculations.
+- **`optimize: true`** also simplifies products and sums, factors common terms and combines like products. This is local to the compiled function and works with either backend. You can also use it without bindings.
+
+Algebraic optimization assumes finite, defined arithmetic. Even with finite inputs, cancellation can amplify a rounding difference. For example, `(x + 1e16) - 1e16` returns 0 at x = 1 in JavaScript, while the simplified formula returns 1. Keep rewrites off for exact comparisons, pruning bounds and ill-conditioned calculations. Check representative data before enabling them.
+
 ## API
 
 `Expr` is a plain, read-only expression tree. The `expr` builders accept an `Operand` (an expression or number). Variables read a zero-based index from the input. Names are optional labels, so two variables with the same index refer to the same value.
@@ -59,6 +87,7 @@ Compilation costs time up front. Keep the function and reuse your input buffer. 
 | --- | --- |
 | `evaluate(tree, values)` | One numerical result |
 | `compile(tree, options?)` | A reusable `ScalarFn` accepting `ArrayLike<number>` |
+| `specialize(tree, constants)` | A tree with fixed inputs substituted in order |
 | `simplify(tree)` | Algebraic constant folding and common-factor extraction |
 | `differentiate(tree, index)` | Symbolic partial derivative |
 | `variableIndices(tree)` | Set of indices across all branches |
@@ -74,6 +103,18 @@ Compilation costs time up front. Keep the function and reuse your input buffer. 
 - Build trusted, acyclic expressions with the provided constructors. The library has no text parser, sandbox or limits on expression complexity.
 
 ## When does compilation pay off?
+
+### Fixed parameters and repeated terms
+
+Four 64-term models each bind 192 parameters. Including setup at 100,000 calls per model, optimized evaluation took **18.47 ms** in aggregate, compared with **132.46 ms** for straightforward TypeScript and **18.46 ms** for hand-tuned TypeScript. Across two runs, savings over the straightforward loops were 84.8% and 86.1%. At 100 calls, compilation still cost more than the loops.
+
+The damped harmonics model dominated the total. In the second run, the model with distinct thresholds saved only 8.7%. The largest scaled error observed was 1.84 × 10⁻¹⁵. These results apply to the tested inputs and engine.
+
+![Total time including optimization and compilation](https://raw.githubusercontent.com/Anyrainel/scalar-expr/v0.2.0/docs/optimization.svg)
+
+[Inspect the models, timing distributions and errors](https://github.com/Anyrainel/scalar-expr/blob/v0.2.0/docs/OPTIMIZATION.md). Run `npm run bench:optimize` to reproduce the comparison.
+
+### Small formulas without rewrites
 
 In a Node 24 run across nine formulas, compiling once and calling each function 100 times saved 65.5% over walking the trees. At 10 calls, interpretation still won. Handwritten TypeScript had the lowest aggregate time at every measured count. Results depend on the workload and engine.
 

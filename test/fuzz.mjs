@@ -124,6 +124,10 @@ test("compiled and interpreted expressions match independent numeric operations"
         const inputs = Float64Array.of(a, b);
         const [tree, expected] = build(ops, inputs);
         assert.equal(evaluate(tree, inputs), expected);
+        const constants = new Map([[1, b]]);
+        assert.equal(compile(tree, { constants })([a]), expected);
+        constants.set(0, a);
+        assert.equal(compile(tree, { constants })([]), expected);
         assert.equal(compile(tree, { backend: "js" })(inputs), expected);
       },
     ),
@@ -157,6 +161,11 @@ test("polynomial factoring and derivatives match exact integer arithmetic", () =
           0,
         );
         assert.ok(evaluate(simplify(tree), [a, b]) === exact);
+        assert.ok(
+          compile(tree, { constants: new Map([[1, b]]), optimize: true })([
+            a,
+          ]) === exact,
+        );
         assert.ok(evaluate(differentiate(tree, 0), [a, b]) === slope);
       },
     ),

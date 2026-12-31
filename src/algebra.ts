@@ -3,7 +3,7 @@ import { checkIndex, type Expr, expr } from "./expr.js";
 function exprKey(e: Expr): string {
   switch (e.tag) {
     case "const":
-      return `C${e.value}`;
+      return Object.is(e.value, -0) ? "C-0" : `C${e.value}`;
     case "var":
       return `V${e.idx}`;
     case "pow":
@@ -28,6 +28,47 @@ function exprKey(e: Expr): string {
     case "max":
       return `max(${exprKey(e.a)},${exprKey(e.b)})`;
   }
+}
+
+function collectTerms(children: Expr[]): Expr[] | null {
+  const groups = new Map<
+    string,
+    { index: number; factors: Expr[]; coefficient: number }
+  >();
+  const result: Expr[] = [];
+  for (const term of children) {
+    if (term.tag === "const") {
+      result.push(term);
+      continue;
+    }
+    const factors: Expr[] = [];
+    let coefficient = 1;
+    for (const factor of term.tag === "mul" ? term.children : [term]) {
+      if (factor.tag === "const") coefficient *= factor.value;
+      else factors.push(factor);
+    }
+    if (!Number.isFinite(coefficient) || coefficient === 0) return null;
+    const key = factors.map(exprKey).sort().join("*");
+    const group = groups.get(key);
+    if (!group) {
+      groups.set(key, { index: result.length, factors, coefficient });
+      result.push(term);
+    } else {
+      const sum = group.coefficient + coefficient;
+      if (!Number.isFinite(sum)) return null;
+      group.coefficient = sum;
+    }
+  }
+  if (result.length === children.length) return children;
+  for (const { index, factors, coefficient } of groups.values()) {
+    result[index] =
+      coefficient === 0
+        ? expr.constant(0)
+        : coefficient === 1
+          ? expr.mul(...factors)
+          : expr.mul(...factors, coefficient);
+  }
+  return result.filter((t) => t.tag !== "const" || t.value !== 0);
 }
 
 function factorCommon(children: Expr[]): Expr | null {
@@ -134,6 +175,7 @@ export function simplify(e: Expr): Expr {
       for (const c of simplified) {
         if (c.tag === "const") {
           constSum += c.value;
+          if (!Number.isFinite(constSum)) return e;
         } else if (c.tag === "add") {
           flat.push(...c.children);
         } else {
@@ -144,10 +186,14 @@ export function simplify(e: Expr): Expr {
       if (flat.length === 0) return expr.constant(0);
       if (flat.length === 1) return flat[0]!;
 
-      const factored = factorCommon(flat);
+      const collected = collectTerms(flat);
+      if (!collected) return e;
+      if (!collected.length) return expr.constant(0);
+      if (collected.length === 1) return collected[0]!;
+      const factored = factorCommon(collected);
       if (factored) return factored;
 
-      return { tag: "add", children: flat };
+      return { tag: "add", children: collected };
     }
 
     case "mul": {
@@ -157,7 +203,9 @@ export function simplify(e: Expr): Expr {
       for (const c of simplified) {
         if (c.tag === "const") {
           if (c.value === 0) return expr.constant(0);
-          constProd *= c.value;
+          const next = constProd * c.value;
+          if (!Number.isFinite(next) || next === 0) return e;
+          constProd = next;
         } else if (c.tag === "mul") {
           flat.push(...c.children);
         } else {
@@ -206,7 +254,7 @@ export function simplify(e: Expr): Expr {
 /**
  * Symbolic differentiation of an expression with respect to variable `varIdx`.
  * Use the active branch away from discontinuities. At ties, choose
- * the first operand of min/max and the inclusive branch of selectGexpr.
+ * the first operand of min/max and the inclusive branch of selectGE.
  */
 export function differentiate(e: Expr, varIdx: number): Expr {
   checkIndex(varIdx);

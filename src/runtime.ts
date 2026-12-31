@@ -1,7 +1,12 @@
-import { checkIndex, type Expr } from "./expr.js";
+import { simplify } from "./algebra.js";
+import { checkIndex, expr, type Expr } from "./expr.js";
 
 export type ScalarFn = (values: ArrayLike<number>) => number;
 export interface CompileOptions {
+  /** Snapshot known inputs at compile time. Unbound indices stay unchanged. */
+  constants?: ReadonlyMap<number, number>;
+  /** Allow algebraic rewrites with different rounding on finite, defined inputs. */
+  optimize?: boolean;
   /** Auto falls back to the interpreter if the host blocks dynamic code. */
   backend?: "auto" | "js" | "interpreter";
 }
@@ -51,6 +56,74 @@ export function evaluate(e: Expr, v: ArrayLike<number>): number {
     default:
       throw new TypeError("Unknown expression tag");
   }
+}
+
+/** Substitute fixed variables and evaluate constant subtrees in their original order. */
+export function specialize(
+  root: Expr,
+  constants: ReadonlyMap<number, number>,
+): Expr {
+  for (const [index, value] of constants) {
+    checkIndex(index);
+    if (typeof value !== "number")
+      throw new TypeError("Expected a numeric binding");
+  }
+  const memo = new Map<Expr, Expr>();
+  function visit(e: Expr): Expr {
+    const cached = memo.get(e);
+    if (cached) return cached;
+    const result = fold(e);
+    memo.set(e, result);
+    return result;
+  }
+  function fold(e: Expr): Expr {
+    switch (e.tag) {
+      case "const":
+        return e;
+      case "var":
+        return constants.has(e.idx) ? expr.constant(constants.get(e.idx)!) : e;
+      case "selectGE": {
+        const a = visit(e.a),
+          b = visit(e.b);
+        if (a.tag === "const" && b.tag === "const")
+          return visit(a.value >= b.value ? e.yes : e.no);
+        return expr.selectGE(a, b, visit(e.yes), visit(e.no));
+      }
+      case "add":
+      case "mul": {
+        const children = e.children.map(visit);
+        const firstDynamic = children.findIndex((c) => c.tag !== "const");
+        if (firstDynamic === -1)
+          return expr.constant(evaluate({ tag: e.tag, children }, []));
+        if (firstDynamic > 1) {
+          const prefix = evaluate(
+            { tag: e.tag, children: children.slice(0, firstDynamic) },
+            [],
+          );
+          children.splice(0, firstDynamic, expr.constant(prefix));
+        }
+        return { tag: e.tag, children };
+      }
+      case "div":
+      case "min":
+      case "max": {
+        const a = visit(e.a),
+          b = visit(e.b);
+        const result = { ...e, a, b };
+        return a.tag === "const" && b.tag === "const"
+          ? expr.constant(evaluate(result, []))
+          : result;
+      }
+      default: {
+        const arg = visit(e.arg);
+        const result = { ...e, arg };
+        return arg.tag === "const"
+          ? expr.constant(evaluate(result, []))
+          : result;
+      }
+    }
+  }
+  return visit(root);
 }
 
 function literal(value: number) {
@@ -148,8 +221,12 @@ function missing(i: number): never {
 /** Compile once and reuse the resulting function with different numeric inputs. */
 export function compile(
   e: Expr,
-  { backend = "auto" }: CompileOptions = {},
+  { backend = "auto", constants, optimize = false }: CompileOptions = {},
 ): ScalarFn {
+  if (typeof optimize !== "boolean")
+    throw new TypeError("Expected a boolean optimize option");
+  if (constants) e = specialize(e, constants);
+  if (optimize) e = simplify(e);
   if (backend === "interpreter") return (values) => evaluate(e, values);
   if (backend !== "auto" && backend !== "js")
     throw new TypeError("Unknown compiler backend");

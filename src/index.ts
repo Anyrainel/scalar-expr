@@ -10,5 +10,6 @@ export {
   type CompileOptions,
   compile,
   evaluate,
+  specialize,
   type ScalarFn,
 } from "./runtime.js";

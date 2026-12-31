@@ -26,6 +26,6 @@ node --test --test-name-pattern="smooth derivatives" test/fuzz.mjs
 
 ## Performance changes
 
-Use `npm run bench` for quick feedback and `npm run bench:report` for both [end-to-end](docs/TOTAL.md) and [steady-state](docs/BENCHMARKS.md) results. Run the same workload in fresh processes on the same machine before and after your change. Report regressions alongside improvements. [Tinybench](https://github.com/tinylibs/tinybench) handles warmup, sampling and latency distributions. Timings are descriptive and do not gate CI.
+Use `npm run bench:optimize` for the [fixed-parameter models](docs/OPTIMIZATION.md). Use `npm run bench` for quick feedback and `npm run bench:report` for both [end-to-end](docs/TOTAL.md) and [steady-state](docs/BENCHMARKS.md) results. Run the same workload in fresh processes on the same machine before and after your change. Report regressions alongside improvements. [Tinybench](https://github.com/tinylibs/tinybench) handles warmup, sampling and latency distributions. Timings are descriptive and do not gate CI.
 
 Runtime changes should keep the package dependency-free. Benchmark and test tools belong in devDependencies.

@@ -1,6 +1,6 @@
 {
   "name": "scalar-expr",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Build, differentiate and compile scalar expressions for repeated numerical evaluation.",
   "keywords": [
     "math",
@@ -36,11 +36,12 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "build:bench": "tsc --strict --skipLibCheck --target es2022 --module nodenext --outDir test-results/bench bench/vanilla.ts",
+    "build:bench": "tsc --strict --skipLibCheck --target es2022 --module nodenext --outDir test-results/bench bench/vanilla.ts bench/models.ts",
     "test": "npm run build && npm run build:bench && node --test test/*.test.mjs test/fuzz.mjs && tsc -p test/tsconfig.json",
     "bench": "npm run build && npm run build:bench && node bench/run.mjs",
     "prepack": "npm run build",
     "test:fuzz": "npm run build && node test/fuzz.mjs --extended",
+    "bench:optimize": "npm run build && npm run build:bench && node bench/optimize.mjs",
     "bench:report": "npm run build && npm run build:bench && node bench/total.mjs && node bench/run.mjs --report",
     "check:pack": "node scripts/check-pack.mjs"
   },

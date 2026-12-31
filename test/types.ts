@@ -17,3 +17,6 @@ run([result]);
 run(["2"]);
 // @ts-expect-error unknown backend
 compile(formula, { backend: "remote" });
+compile(formula, { optimize: true, constants: new Map([[0, 2]]) });
+// @ts-expect-error only numbers can be bound
+compile(formula, { constants: new Map([[0, "text"]]) });

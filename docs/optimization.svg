@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 990" font-family="system-ui,sans-serif" font-size="15" fill="#192943" role="img" aria-label="Total time including setup by number of calls"><rect width="930" height="990" fill="#fafbfd"/>
+<text x="22" y="36" font-size="24">Four models · total time including setup (µs)</text>
+<text x="22" y="66" font-size="15">Lower is better. Each group has its own linear scale. Savings compare Optimize with TS.</text>
+<rect x="22" y="90" width="17" height="17" fill="#395594"/>
+<text x="46" y="104" font-size="15">TS</text>
+<rect x="192" y="90" width="17" height="17" fill="#7487af"/>
+<text x="216" y="104" font-size="15">Tuned TS</text>
+<rect x="362" y="90" width="17" height="17" fill="#ad5027"/>
+<text x="386" y="104" font-size="15">Compile</text>
+<rect x="532" y="90" width="17" height="17" fill="#964b88"/>
+<text x="556" y="104" font-size="15">Bind</text>
+<rect x="702" y="90" width="17" height="17" fill="#008473"/>
+<text x="726" y="104" font-size="15">Optimize</text>
+<text x="22" y="161" font-size="20">1×</text>
+<text x="22" y="185" font-size="15">per model</text>
+<text x="22" y="216" font-size="14">263.8× time</text>
+<rect x="205" y="133" width="2.0849128154527605" height="17" fill="#395594"/>
+<text x="215.08491281545275" y="147" font-size="15">1.5</text>
+<rect x="205" y="157" width="2.08491281632186" height="17" fill="#7487af"/>
+<text x="215.08491281632186" y="171" font-size="15">1.5</text>
+<rect x="205" y="181" width="348.45842810150776" height="17" fill="#ad5027"/>
+<text x="561.4584281015077" y="195" font-size="15">250.7</text>
+<rect x="205" y="205" width="545.1352034365885" height="17" fill="#964b88"/>
+<text x="758.1352034365885" y="219" font-size="15">392.2</text>
+<rect x="205" y="229" width="550" height="17" fill="#008473"/>
+<text x="763" y="243" font-size="15">395.7</text>
+<text x="22" y="303" font-size="20">10×</text>
+<text x="22" y="327" font-size="15">per model</text>
+<text x="22" y="358" font-size="14">31.79× time</text>
+<rect x="205" y="275" width="17.299194181011266" height="17" fill="#395594"/>
+<text x="230.29919418101127" y="289" font-size="15">12.1</text>
+<rect x="205" y="299" width="3.7171822153911043" height="17" fill="#7487af"/>
+<text x="216.7171822153911" y="313" font-size="15">2.6</text>
+<rect x="205" y="323" width="380.01039771734713" height="17" fill="#ad5027"/>
+<text x="593.0103977173471" y="337" font-size="15">265.8</text>
+<rect x="205" y="347" width="468.7938653501069" height="17" fill="#964b88"/>
+<text x="681.7938653501069" y="361" font-size="15">327.9</text>
+<rect x="205" y="371" width="550" height="17" fill="#008473"/>
+<text x="763" y="385" font-size="15">384.7</text>
+<text x="22" y="445" font-size="20">100×</text>
+<text x="22" y="469" font-size="15">per model</text>
+<text x="22" y="500" font-size="14">3.29× time</text>
+<rect x="205" y="417" width="167.1009360000594" height="17" fill="#395594"/>
+<text x="380.1009360000594" y="431" font-size="15">120.1</text>
+<rect x="205" y="441" width="19.757146471626555" height="17" fill="#7487af"/>
+<text x="232.75714647162656" y="455" font-size="15">14.2</text>
+<rect x="205" y="465" width="505.7551226859701" height="17" fill="#ad5027"/>
+<text x="718.75512268597" y="479" font-size="15">363.5</text>
+<rect x="205" y="489" width="537.338730068088" height="17" fill="#964b88"/>
+<text x="750.338730068088" y="503" font-size="15">386.2</text>
+<rect x="205" y="513" width="550" height="17" fill="#008473"/>
+<text x="763" y="527" font-size="15">395.3</text>
+<text x="22" y="587" font-size="20">1,000×</text>
+<text x="22" y="611" font-size="15">per model</text>
+<text x="22" y="642" font-size="14">55.4% saved</text>
+<rect x="205" y="559" width="470.83289459766814" height="17" fill="#395594"/>
+<text x="683.8328945976682" y="573" font-size="15">1,219.5</text>
+<rect x="205" y="583" width="56.60032992910175" height="17" fill="#7487af"/>
+<text x="269.60032992910175" y="597" font-size="15">146.6</text>
+<rect x="205" y="607" width="550" height="17" fill="#ad5027"/>
+<text x="763" y="621" font-size="15">1,424.55</text>
+<rect x="205" y="631" width="401.41448176529326" height="17" fill="#964b88"/>
+<text x="614.4144817652932" y="645" font-size="15">1,039.7</text>
+<rect x="205" y="655" width="209.83819451748283" height="17" fill="#008473"/>
+<text x="422.83819451748286" y="669" font-size="15">543.5</text>
+<text x="22" y="729" font-size="20">10,000×</text>
+<text x="22" y="753" font-size="15">per model</text>
+<text x="22" y="784" font-size="14">82.7% saved</text>
+<rect x="205" y="701" width="541.5491420337961" height="17" fill="#395594"/>
+<text x="754.5491420337961" y="715" font-size="15">12,403.1</text>
+<rect x="205" y="725" width="77.31956512247096" height="17" fill="#7487af"/>
+<text x="290.319565122471" y="739" font-size="15">1,770.85</text>
+<rect x="205" y="749" width="550" height="17" fill="#ad5027"/>
+<text x="763" y="763" font-size="15">12,596.65</text>
+<rect x="205" y="773" width="336.15028598873823" height="17" fill="#964b88"/>
+<text x="549.1502859887382" y="787" font-size="15">7,698.85</text>
+<rect x="205" y="797" width="93.79557263239396" height="17" fill="#008473"/>
+<text x="306.79557263239394" y="811" font-size="15">2,148.2</text>
+<text x="22" y="871" font-size="20">100,000×</text>
+<text x="22" y="895" font-size="15">per model</text>
+<text x="22" y="926" font-size="14">86.1% saved</text>
+<rect x="205" y="843" width="550" height="17" fill="#395594"/>
+<text x="763" y="857" font-size="15">132,456.5</text>
+<rect x="205" y="867" width="76.66528256445287" height="17" fill="#7487af"/>
+<text x="289.66528256445287" y="881" font-size="15">18,463.3</text>
+<rect x="205" y="891" width="505.9878337416719" height="17" fill="#ad5027"/>
+<text x="718.9878337416719" y="905" font-size="15">121,857.05</text>
+<rect x="205" y="915" width="309.5407548893447" height="17" fill="#964b88"/>
+<text x="522.5407548893447" y="929" font-size="15">74,546.7</text>
+<rect x="205" y="939" width="76.70722086118975" height="17" fill="#008473"/>
+<text x="289.70722086118974" y="953" font-size="15">18,473.4</text>
+</svg>

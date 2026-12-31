@@ -33,25 +33,29 @@ try {
     "--ignore-scripts",
     "./" + pkg.filename,
   ]);
-  const example = readFileSync("README.md", "utf8")
+  const examples = readFileSync("README.md", "utf8")
     .replaceAll("\r\n", "\n")
-    .split("```js\n")[1]
-    .split("```")[0];
-  writeFileSync(
-    join(cwd, "demo.mjs"),
-    'import assert from "node:assert/strict";\n' +
-      example.replace(/^(.*?); +\/\/ (\d+)$/gm, "assert.equal($1,$2);"),
-  );
-  run(["demo.mjs"]);
-  writeFileSync(join(cwd, "consumer.ts"), example);
-  run([
-    join(process.cwd(), "node_modules/typescript/bin/tsc"),
-    "--noEmit",
-    "--strict",
-    "--module",
-    "nodenext",
-    "consumer.ts",
-  ]);
+    .split("```js\n")
+    .slice(1)
+    .map((block) => block.split("```")[0]);
+  assert.equal(examples.length, 2);
+  for (const example of examples) {
+    writeFileSync(
+      join(cwd, "demo.mjs"),
+      'import assert from "node:assert/strict";\n' +
+        example.replace(/^(.*?); +\/\/ (\d+)$/gm, "assert.equal($1,$2);"),
+    );
+    run(["demo.mjs"]);
+    writeFileSync(join(cwd, "consumer.ts"), example);
+    run([
+      join(process.cwd(), "node_modules/typescript/bin/tsc"),
+      "--noEmit",
+      "--strict",
+      "--module",
+      "nodenext",
+      "consumer.ts",
+    ]);
+  }
   console.log(pkg.filename, pkg.size, "bytes", pkg.integrity);
 } finally {
   rmSync(cwd, { recursive: true, force: true });
