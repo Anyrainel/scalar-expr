@@ -71,7 +71,10 @@ function collectTerms(children: Expr[]): Expr[] | null {
   return result.filter((t) => t.tag !== "const" || t.value !== 0);
 }
 
-function factorCommon(children: Expr[]): Expr | null {
+function factorCommon(
+  children: Expr[],
+  reduce: (e: Expr) => Expr,
+): Expr | null {
   if (children.some((child) => child.tag === "const")) return null;
 
   const terms: { factors: Map<string, Expr>; constFactor: number }[] = [];
@@ -132,123 +135,130 @@ function factorCommon(children: Expr[]): Expr | null {
     remainders.length === 1
       ? remainders[0]!
       : { tag: "add" as const, children: remainders };
-  return simplify(expr.mul(...commonExprs, sum));
+  return reduce(expr.mul(...commonExprs, sum));
 }
 
 /** Algebraic rewrites for finite inputs on the formula's domain.
  * Reassociation can change rounding. Compilation never invokes this implicitly.
  */
-export function simplify(e: Expr): Expr {
-  switch (e.tag) {
-    case "const":
-    case "var":
-      return e;
+export function simplify(e: Expr, options?: { collectTerms?: boolean }): Expr {
+  return options?.collectTerms === false ? factorOnly(e) : full(e);
+}
+const factorOnly = makeSimplifier(false);
+const full = makeSimplifier(true);
+function makeSimplifier(collect: boolean) {
+  return function simplify(e: Expr): Expr {
+    switch (e.tag) {
+      case "const":
+      case "var":
+        return e;
 
-    case "pow": {
-      const arg = simplify(e.arg);
-      if (e.exponent === 0) return expr.constant(1);
-      if (e.exponent === 1) return arg;
-      return arg.tag === "const"
-        ? expr.constant(arg.value ** e.exponent)
-        : expr.pow(arg, e.exponent);
-    }
-    case "abs":
-    case "sqrt":
-    case "exp":
-    case "log":
-    case "sin":
-    case "cos": {
-      const arg = simplify(e.arg);
-      return arg.tag === "const"
-        ? expr.constant(Math[e.tag](arg.value))
-        : expr[e.tag](arg);
-    }
-    case "selectGE":
-      if (e.a.tag === "const" && e.b.tag === "const")
-        return simplify(e.a.value >= e.b.value ? e.yes : e.no);
-      return expr.selectGE(e.a, e.b, simplify(e.yes), simplify(e.no));
-    case "add": {
-      const simplified = e.children.map(simplify);
+      case "pow": {
+        const arg = simplify(e.arg);
+        if (e.exponent === 0) return expr.constant(1);
+        if (e.exponent === 1) return arg;
+        return arg.tag === "const"
+          ? expr.constant(arg.value ** e.exponent)
+          : expr.pow(arg, e.exponent);
+      }
+      case "abs":
+      case "sqrt":
+      case "exp":
+      case "log":
+      case "sin":
+      case "cos": {
+        const arg = simplify(e.arg);
+        return arg.tag === "const"
+          ? expr.constant(Math[e.tag](arg.value))
+          : expr[e.tag](arg);
+      }
+      case "selectGE":
+        if (e.a.tag === "const" && e.b.tag === "const")
+          return simplify(e.a.value >= e.b.value ? e.yes : e.no);
+        return expr.selectGE(e.a, e.b, simplify(e.yes), simplify(e.no));
+      case "add": {
+        const simplified = e.children.map(simplify);
 
-      const flat: Expr[] = [];
-      let constSum = 0;
-      for (const c of simplified) {
-        if (c.tag === "const") {
-          constSum += c.value;
-          if (!Number.isFinite(constSum)) return e;
-        } else if (c.tag === "add") {
-          flat.push(...c.children);
-        } else {
-          flat.push(c);
+        const flat: Expr[] = [];
+        let constSum = 0;
+        for (const c of simplified) {
+          if (c.tag === "const") {
+            constSum += c.value;
+            if (!Number.isFinite(constSum)) return e;
+          } else if (c.tag === "add") {
+            flat.push(...c.children);
+          } else {
+            flat.push(c);
+          }
         }
+        if (constSum !== 0) flat.push(expr.constant(constSum));
+        if (flat.length === 0) return expr.constant(0);
+        if (flat.length === 1) return flat[0]!;
+
+        const collected = collect ? collectTerms(flat) : flat;
+        if (!collected) return e;
+        if (!collected.length) return expr.constant(0);
+        if (collected.length === 1) return collected[0]!;
+        const factored = factorCommon(collected, simplify);
+        if (factored) return factored;
+
+        return { tag: "add", children: collected };
       }
-      if (constSum !== 0) flat.push(expr.constant(constSum));
-      if (flat.length === 0) return expr.constant(0);
-      if (flat.length === 1) return flat[0]!;
 
-      const collected = collectTerms(flat);
-      if (!collected) return e;
-      if (!collected.length) return expr.constant(0);
-      if (collected.length === 1) return collected[0]!;
-      const factored = factorCommon(collected);
-      if (factored) return factored;
-
-      return { tag: "add", children: collected };
-    }
-
-    case "mul": {
-      const simplified = e.children.map(simplify);
-      const flat: Expr[] = [];
-      let constProd = 1;
-      for (const c of simplified) {
-        if (c.tag === "const") {
-          if (c.value === 0) return expr.constant(0);
-          const next = constProd * c.value;
-          if (!Number.isFinite(next) || next === 0) return e;
-          constProd = next;
-        } else if (c.tag === "mul") {
-          flat.push(...c.children);
-        } else {
-          flat.push(c);
+      case "mul": {
+        const simplified = e.children.map(simplify);
+        const flat: Expr[] = [];
+        let constProd = 1;
+        for (const c of simplified) {
+          if (c.tag === "const") {
+            if (c.value === 0) return expr.constant(0);
+            const next = constProd * c.value;
+            if (!Number.isFinite(next) || next === 0) return e;
+            constProd = next;
+          } else if (c.tag === "mul") {
+            flat.push(...c.children);
+          } else {
+            flat.push(c);
+          }
         }
-      }
-      if (constProd !== 1) flat.push(expr.constant(constProd));
-      if (flat.length === 0) return expr.constant(constProd);
-      if (flat.length === 1) return flat[0]!;
-      return { tag: "mul", children: flat };
-    }
-
-    case "div": {
-      const a = simplify(e.a);
-      const b = simplify(e.b);
-      if (a.tag === "const" && b.tag === "const") {
-        return expr.constant(a.value / b.value);
+        if (constProd !== 1) flat.push(expr.constant(constProd));
+        if (flat.length === 0) return expr.constant(constProd);
+        if (flat.length === 1) return flat[0]!;
+        return { tag: "mul", children: flat };
       }
 
-      if (a.tag === "const" && a.value === 0) return expr.constant(0);
+      case "div": {
+        const a = simplify(e.a);
+        const b = simplify(e.b);
+        if (a.tag === "const" && b.tag === "const") {
+          return expr.constant(a.value / b.value);
+        }
 
-      if (b.tag === "const" && b.value === 1) return a;
-      return { tag: "div", a, b };
-    }
+        if (a.tag === "const" && a.value === 0) return expr.constant(0);
 
-    case "min": {
-      const a = simplify(e.a);
-      const b = simplify(e.b);
-      if (a.tag === "const" && b.tag === "const") {
-        return expr.constant(Math.min(a.value, b.value));
+        if (b.tag === "const" && b.value === 1) return a;
+        return { tag: "div", a, b };
       }
-      return { tag: "min", a, b };
-    }
 
-    case "max": {
-      const a = simplify(e.a);
-      const b = simplify(e.b);
-      if (a.tag === "const" && b.tag === "const") {
-        return expr.constant(Math.max(a.value, b.value));
+      case "min": {
+        const a = simplify(e.a);
+        const b = simplify(e.b);
+        if (a.tag === "const" && b.tag === "const") {
+          return expr.constant(Math.min(a.value, b.value));
+        }
+        return { tag: "min", a, b };
       }
-      return { tag: "max", a, b };
+
+      case "max": {
+        const a = simplify(e.a);
+        const b = simplify(e.b);
+        if (a.tag === "const" && b.tag === "const") {
+          return expr.constant(Math.max(a.value, b.value));
+        }
+        return { tag: "max", a, b };
+      }
     }
-  }
+  };
 }
 
 /**

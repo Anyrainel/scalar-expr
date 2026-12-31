@@ -101,3 +101,29 @@ test("grouping never forces an overflowing coefficient into a finite sum", () =>
     compile(tree)([1e-308]),
   );
 });
+test("exact shares independent subtrees and respects order, signed zero and lazy branches", () => {
+  let reads = 0;
+  const inputs = {
+    get 0() {
+      reads++;
+      return 3;
+    },
+  };
+  const fn = compile(e.add(e.sin(x), e.sin(e.variable(0, "other"))), {
+    optimize: "exact",
+  });
+  assert.equal(fn(inputs), 2 * Math.sin(3));
+  assert.equal(reads, 1);
+  for (const backend of ["js", "interpreter"]) {
+    const run = (tree) => compile(tree, { backend, optimize: "exact" });
+    assert.equal(run(e.add(x, 1e16, -1e16))([1]), 0);
+    assert.equal(run(e.selectGE(x, 1, x, y))([1]), 1);
+    assert.equal(run(e.sub(e.div(x, -0), e.div(x, 0)))([1]), -Infinity);
+    assert.equal(run(e.sub(e.add(1, 2, x), e.add(2, 2, x)))([7]), -1);
+  }
+});
+test("like-term collection can be disabled independently", () => {
+  const f = e.add(e.mul(1e16, x), y, e.mul(-1e16, x));
+  assert.equal(compile(simplify(f, { collectTerms: false }))([1, 1]), 0);
+  assert.equal(compile(simplify(f))([1, 1]), 1);
+});

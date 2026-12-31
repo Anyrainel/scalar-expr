@@ -5,8 +5,8 @@ export type ScalarFn = (values: ArrayLike<number>) => number;
 export interface CompileOptions {
   /** Snapshot known inputs at compile time. Unbound indices stay unchanged. */
   constants?: ReadonlyMap<number, number>;
-  /** Allow algebraic rewrites with different rounding on finite, defined inputs. */
-  optimize?: boolean;
+  /** Use "exact" for order-preserving optimization or true for algebraic rewrites. */
+  optimize?: boolean | "exact";
   /** Auto falls back to the interpreter if the host blocks dynamic code. */
   backend?: "auto" | "js" | "interpreter";
 }
@@ -63,6 +63,52 @@ export function specialize(
   root: Expr,
   constants: ReadonlyMap<number, number>,
 ): Expr {
+  return prepare(root, constants, false);
+}
+
+function prepare(
+  root: Expr,
+  constants: ReadonlyMap<number, number>,
+  share: boolean,
+): Expr {
+  const nodes = new Map<string, Expr>();
+  const ids = new Map<Expr, number>();
+  function intern(node: Expr): Expr {
+    if (ids.has(node)) return node;
+    const id = (child: Expr) => ids.get(child)!;
+    let key: string;
+    switch (node.tag) {
+      case "const":
+        key = "c" + literal(node.value);
+        break;
+      case "var":
+        checkIndex(node.idx);
+        key = "v" + node.idx;
+        break;
+      case "add":
+      case "mul":
+        key = node.tag + node.children.map(id).join(",");
+        break;
+      case "selectGE":
+        key = "ge" + [node.a, node.b, node.yes, node.no].map(id).join(",");
+        break;
+      case "div":
+      case "min":
+      case "max":
+        key = node.tag + id(node.a) + "," + id(node.b);
+        break;
+      case "pow":
+        key = "pow" + id(node.arg) + "," + literal(node.exponent);
+        break;
+      default:
+        key = node.tag + id(node.arg);
+    }
+    const known = nodes.get(key);
+    if (known) return known;
+    nodes.set(key, node);
+    ids.set(node, ids.size);
+    return node;
+  }
   for (const [index, value] of constants) {
     checkIndex(index);
     if (typeof value !== "number")
@@ -72,7 +118,7 @@ export function specialize(
   function visit(e: Expr): Expr {
     const cached = memo.get(e);
     if (cached) return cached;
-    const result = fold(e);
+    const result = share ? intern(fold(e)) : fold(e);
     memo.set(e, result);
     return result;
   }
@@ -100,7 +146,8 @@ export function specialize(
             { tag: e.tag, children: children.slice(0, firstDynamic) },
             [],
           );
-          children.splice(0, firstDynamic, expr.constant(prefix));
+          const c = expr.constant(prefix);
+          children.splice(0, firstDynamic, share ? intern(c) : c);
         }
         return { tag: e.tag, children };
       }
@@ -223,10 +270,13 @@ export function compile(
   e: Expr,
   { backend = "auto", constants, optimize = false }: CompileOptions = {},
 ): ScalarFn {
-  if (typeof optimize !== "boolean")
-    throw new TypeError("Expected a boolean optimize option");
-  if (constants) e = specialize(e, constants);
-  if (optimize) e = simplify(e);
+  if (typeof optimize !== "boolean" && optimize !== "exact")
+    throw new TypeError("Invalid optimize option");
+  if (optimize === "exact") e = prepare(e, constants ?? new Map(), true);
+  else {
+    if (constants) e = specialize(e, constants);
+    if (optimize) e = simplify(e);
+  }
   if (backend === "interpreter") return (values) => evaluate(e, values);
   if (backend !== "auto" && backend !== "js")
     throw new TypeError("Unknown compiler backend");

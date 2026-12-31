@@ -124,6 +124,13 @@ test("compiled and interpreted expressions match independent numeric operations"
         const inputs = Float64Array.of(a, b);
         const [tree, expected] = build(ops, inputs);
         assert.equal(evaluate(tree, inputs), expected);
+        assert.equal(compile(tree, { optimize: "exact" })(inputs), expected);
+        assert.equal(
+          compile(tree, { optimize: "exact", constants: new Map([[1, b]]) })([
+            a,
+          ]),
+          expected,
+        );
         const constants = new Map([[1, b]]);
         assert.equal(compile(tree, { constants })([a]), expected);
         constants.set(0, a);

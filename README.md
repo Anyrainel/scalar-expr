@@ -64,9 +64,10 @@ Both functions capture the gain at compilation. The first evaluates `3*x + y + 2
 
 - **Default** preserves the tree's arithmetic order.
 - **`constants`** substitutes indexed inputs, folds constant subtrees and removes branches with a known decision. Use this alone for rounding-sensitive calculations.
+- **`optimize: "exact"`** folds constant subtrees in order and shares structurally identical calculations in generated JavaScript. It preserves the input formula's grouping and signed zeros. It cannot undo changes made by an earlier `simplify` call.
 - **`optimize: true`** also simplifies products and sums, factors common terms and combines like products. This is local to the compiled function and works with either backend. You can also use it without bindings.
 
-Algebraic optimization assumes finite, defined arithmetic. Even with finite inputs, cancellation can amplify a rounding difference. For example, `(x + 1e16) - 1e16` returns 0 at x = 1 in JavaScript, while the simplified formula returns 1. Keep rewrites off for exact comparisons, pruning bounds and ill-conditioned calculations. Check representative data before enabling them.
+Algebraic optimization assumes finite, defined arithmetic. Even with finite inputs, cancellation can amplify a rounding difference. For example, `(x + 1e16) - 1e16` returns 0 at x = 1 in JavaScript, while the simplified formula returns 1. Use `optimize: "exact"` for comparisons, pruning bounds and ill-conditioned calculations. Check representative data before enabling them.
 
 ## API
 
@@ -88,7 +89,7 @@ Algebraic optimization assumes finite, defined arithmetic. Even with finite inpu
 | `evaluate(tree, values)` | One numerical result |
 | `compile(tree, options?)` | A reusable `ScalarFn` accepting `ArrayLike<number>` |
 | `specialize(tree, constants)` | A tree with fixed inputs substituted in order |
-| `simplify(tree)` | Algebraic constant folding and common-factor extraction |
+| `simplify(tree, options?)` | Algebraic constant folding and factoring. Set `collectTerms: false` to skip grouping like terms. Other rewrites can still change rounding |
 | `differentiate(tree, index)` | Symbolic partial derivative |
 | `variableIndices(tree)` | Set of indices across all branches |
 | `isConstant(tree)` | Type guard for literal nodes |
