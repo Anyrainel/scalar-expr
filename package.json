@@ -1,0 +1,57 @@
+{
+  "name": "scalar-expr",
+  "version": "0.1.0",
+  "description": "Build, differentiate and compile scalar expressions for repeated numerical evaluation.",
+  "keywords": [
+    "math",
+    "expression-compiler",
+    "symbolic-differentiation",
+    "numerical-computing",
+    "optimization",
+    "float64array",
+    "typescript",
+    "ast",
+    "formula",
+    "javascript"
+  ],
+  "license": "MIT",
+  "author": "Anyrainel",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Anyrainel/scalar-expr.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:bench": "tsc --strict --skipLibCheck --target es2022 --module nodenext --outDir test-results/bench bench/vanilla.ts",
+    "test": "npm run build && npm run build:bench && node --test test/*.test.mjs test/fuzz.mjs && tsc -p test/tsconfig.json",
+    "bench": "npm run build && npm run build:bench && node bench/run.mjs",
+    "prepack": "npm run build",
+    "test:fuzz": "npm run build && node test/fuzz.mjs --extended",
+    "bench:report": "npm run build && npm run build:bench && node bench/total.mjs && node bench/run.mjs --report",
+    "check:pack": "node scripts/check-pack.mjs"
+  },
+  "devDependencies": {
+    "fast-check": "5.0.1",
+    "mathjs": "15.3.0",
+    "tinybench": "6.2.6",
+    "typescript": "5.9.3"
+  },
+  "homepage": "https://github.com/Anyrainel/scalar-expr#readme",
+  "bugs": {
+    "url": "https://github.com/Anyrainel/scalar-expr/issues"
+  }
+}

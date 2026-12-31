@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 720" font-family="system-ui,sans-serif" font-size="15" fill="#192943" role="img" aria-label="Total time by reuse count, separate scale per group"><rect width="820" height="720" fill="#fafbfd"/>
+<text x="22" y="34" font-size="23">Nine formulas · total time in µs · lower is better</text>
+<text x="22" y="61" font-size="15">Each group has its own linear scale. The green bar includes compilation.</text>
+<rect x="22" y="83" width="16" height="16" fill="#395594"/>
+<text x="46" y="97" font-size="15">Vanilla TypeScript</text>
+<rect x="267" y="83" width="16" height="16" fill="#008473"/>
+<text x="291" y="97" font-size="15">Compile + run</text>
+<rect x="512" y="83" width="16" height="16" fill="#ac4b25"/>
+<text x="536" y="97" font-size="15">Interpret</text>
+<text x="22" y="150" font-size="18">1×</text>
+<text x="22" y="172" font-size="13">per formula</text>
+<rect x="145" y="125" width="9.744094468165672" height="17" fill="#395594"/>
+<text x="162.74409446816568" y="139" font-size="15">0.90</text>
+<rect x="145" y="149" width="550" height="17" fill="#008473"/>
+<text x="703" y="163" font-size="15">50.80</text>
+<rect x="145" y="173" width="27.066929148260314" height="17" fill="#ac4b25"/>
+<text x="180.06692914826033" y="187" font-size="15">2.50</text>
+<text x="22" y="249" font-size="18">10×</text>
+<text x="22" y="271" font-size="13">per formula</text>
+<rect x="145" y="224" width="23.95644292997491" height="17" fill="#395594"/>
+<text x="176.9564429299749" y="238" font-size="15">2.40</text>
+<rect x="145" y="248" width="550" height="17" fill="#008473"/>
+<text x="703" y="262" font-size="15">55.10</text>
+<rect x="145" y="272" width="181.66969147908347" height="17" fill="#ac4b25"/>
+<text x="334.66969147908344" y="286" font-size="15">18.20</text>
+<text x="22" y="348" font-size="18">100×</text>
+<text x="22" y="370" font-size="13">per formula</text>
+<rect x="145" y="323" width="63.8182338056334" height="17" fill="#395594"/>
+<text x="216.81823380563338" y="337" font-size="15">20.30</text>
+<rect x="145" y="347" width="189.56844811198192" height="17" fill="#008473"/>
+<text x="342.5684481119819" y="361" font-size="15">60.30</text>
+<rect x="145" y="371" width="550" height="17" fill="#ac4b25"/>
+<text x="703" y="385" font-size="15">174.95</text>
+<text x="22" y="447" font-size="18">1,000×</text>
+<text x="22" y="469" font-size="13">per formula</text>
+<rect x="145" y="422" width="57.61300873900678" height="17" fill="#395594"/>
+<text x="210.61300873900677" y="436" font-size="15">195.35</text>
+<rect x="145" y="446" width="71.84299426088711" height="17" fill="#008473"/>
+<text x="224.8429942608871" y="460" font-size="15">243.60</text>
+<rect x="145" y="470" width="550" height="17" fill="#ac4b25"/>
+<text x="703" y="484" font-size="15">1864.90</text>
+<text x="22" y="546" font-size="18">10,000×</text>
+<text x="22" y="568" font-size="13">per formula</text>
+<rect x="145" y="521" width="53.095742146609965" height="17" fill="#395594"/>
+<text x="206.09574214660995" y="535" font-size="15">2147.80</text>
+<rect x="145" y="545" width="58.06713321899187" height="17" fill="#008473"/>
+<text x="211.06713321899187" y="559" font-size="15">2348.90</text>
+<rect x="145" y="569" width="550" height="17" fill="#ac4b25"/>
+<text x="703" y="583" font-size="15">22248.30</text>
+<text x="22" y="645" font-size="18">100,000×</text>
+<text x="22" y="667" font-size="13">per formula</text>
+<rect x="145" y="620" width="41.77709350532837" height="17" fill="#395594"/>
+<text x="194.77709350532837" y="634" font-size="15">24950.45</text>
+<rect x="145" y="644" width="43.314362354074504" height="17" fill="#008473"/>
+<text x="196.3143623540745" y="658" font-size="15">25868.55</text>
+<rect x="145" y="668" width="550" height="17" fill="#ac4b25"/>
+<text x="703" y="682" font-size="15">328475.40</text>
+</svg>
